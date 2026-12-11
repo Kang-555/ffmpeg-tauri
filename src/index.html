@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FFmpeaCommand</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 左栏 -->
+      <section class="panel left">
+        <div class="group">
+          <h3>选择视频</h3>
+          <label>输入</label>
+          <div class="row">
+            <input id="input-path" type="text" readonly placeholder="未选择输入视频" />
+            <button id="pick-input">选择...</button>
+          </div>
+          <label>输出目录</label>
+          <div class="row">
+            <input id="output-dir" type="text" readonly placeholder="默认：output" />
+            <button id="pick-output">选择...</button>
+          </div>
+        </div>
+        <div class="group grow">
+          <h3>功能选择</h3>
+          <div id="feature-buttons" class="feature-list"></div>
+        </div>
+      </section>
+
+      <!-- 中栏 -->
+      <section class="panel center">
+        <div class="group cmd-group">
+          <h3>命令</h3>
+          <textarea id="command">ffmpeg -i "{input}" -c copy "{output}"</textarea>
+        </div>
+        <button id="run" class="run-btn">开始处理</button>
+        <div class="group log-group">
+          <h3>执行输出</h3>
+          <div id="log" class="log"></div>
+        </div>
+      </section>
+
+      <!-- 右栏 -->
+      <section class="panel right">
+        <div class="group grow">
+          <h3>输出视频结果</h3>
+          <div id="results" class="results"></div>
+          <p class="hint">双击结果项打开所在文件夹</p>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
