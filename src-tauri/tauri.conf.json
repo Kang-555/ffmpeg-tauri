@@ -12,6 +12,7 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "FFmpeaCommand",
         "width": 1100,
         "height": 700,
@@ -26,7 +27,10 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "icon": [],
-    "resources": ["../bin/ffmpeg.exe", "../bin/ffprobe.exe"]
+    "icon": ["icons/icon.ico"],
+    "resources": {
+      "../bin/ffmpeg.exe": "ffmpeg.exe",
+      "../bin/ffprobe.exe": "ffprobe.exe"
+    }
   }
 }

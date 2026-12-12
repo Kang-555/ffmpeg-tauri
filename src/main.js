@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { open } from "@tauri-apps/plugin-dialog";
 import { FEATURES } from "./features.js";
 
 const $ = (id) => document.getElementById(id);
@@ -63,16 +64,19 @@ async function init() {
   await listen("ffmpeg-log", (event) => appendLog(event.payload));
 
   $("pick-input").addEventListener("click", async () => {
-    const path = await invoke("pick_input_file", { initialDir: lastInputDir });
+    const path = await open({
+      multiple: false,
+      directory: false,
+      filters: [{ name: "视频文件", extensions: ["mp4", "avi", "mkv", "mov", "flv", "wmv", "m4v"] }],
+    });
     if (path) {
       inputPath.value = path;
-      lastInputDir = path.substring(0, path.lastIndexOf("\\"));
+      lastInputDir = path.substring(0, Math.max(path.lastIndexOf("\\"), path.lastIndexOf("/")));
     }
   });
 
   $("pick-output").addEventListener("click", async () => {
-    const path = await invoke("pick_output_dir", { initialDir: outputDir.value || dir });
-    if (path) outputDir.value = path;
+    appendLog("\n[提示] 输出固定保存到程序自带 output 目录，无需选择。\n");
   });
 
   runBtn.addEventListener("click", async () => {

@@ -1,23 +1,20 @@
-# 执行清单：ffmpeg-tauri 项目
+# 执行清单：ffmpeg-tauri 扁平便携包
 
-> 状态：进行中 ｜ 进度：3/5 ｜ 更新时间：2026-12-11 20:42
+> 状态：已完成 ｜ 进度：3/3 ｜ 更新时间：2026-12-12 09:38
 
 ## 步骤
 
-- [x] 步骤1：初始化项目骨架（目录 + package.json + vite 配置 + 复制 bin） —— 已完成
-- [x] 步骤2：Rust 后端（tauri.conf.json + Cargo.toml + main.rs + commands.rs：执行 ffmpeg/列文件/打开文件夹） —— 已完成
-- [x] 步骤3：前端三栏界面（index.html + style.css + features.js + main.js） —— 已完成
-- [ ] 步骤4：npm install 与编译验证（tauri build） —— **进行中**
-- [ ] 步骤5：产物验证与运行测试
+- [x] 步骤1：改 tauri.conf.json 的 resources 为 map 形式（ffmpeg/ffprobe 落到 exe 同级） —— 已完成
+- [x] 步骤2：重新打包（build.bat / --no-bundle）并检查是否是扁平结构 —— 已完成
+- [x] 步骤3：清理旧的 _up_ 与脏 dist-portable，生成干净分发目录并验证 —— 已完成
 
 ## 当前步骤说明
 
-- 做什么：npm install 安装依赖，运行 tauri build 编译
-- 涉及文件：package.json（执行）
-- 预期产出：编译通过，生成 exe
+- 全部完成。分发目录：D:\devProjects\Crx\ffmpeg-tauri\dist-portable（约 202.7MB）
 
 ## 完成记录
 
-- 步骤1：创建目录结构（src/, src-tauri/src, src-tauri/icons, bin/），复制 ffmpeg.exe/ffprobe.exe 到 bin/，创建 package.json、vite.config.js、.gitignore。验证：package.json JSON 解析通过。
-- 步骤2：编写 Rust 后端。tauri.conf.json（窗口 1100x700、resources 带 bin 下两个 exe、图标空用默认）；Cargo.toml（tauri 2、serde、shell-words）；main.rs（setup 计算 ffmpeg/output 路径并 manage AppState）；commands.rs（run_ffmpeg 占位符替换+分词+进程执行+emit 日志、list_output_files/snapshot_output_dir、open_folder、pick_input_file/pick_output_dir 用 PowerShell 对话框、default_output_dir）。验证：JSON 解析通过，7 个注册命令均有实现。
-- 步骤3：前端三栏界面。features.js（截图/转码功能注册表）、index.html（三栏结构）、style.css（深色日志窗口、悬停高亮等）、main.js（invoke 后端、listen 日志事件、功能按钮、结果双击打开文件夹、占位符命令执行）。验证：node --check 语法通过。
+- 历史（已完成）：dev/打包环境问题全部修复；open_folder 改为 explorer /select；输出固定到 exe 同级 output；已能产出 --no-bundle 便携 exe（9.3MB）+ _up_\bin\ 下的 ffmpeg/ffprobe。
+- 步骤1：tauri.conf.json 的 bundle.resources 由数组改为 map（"../bin/ffmpeg.exe": "ffmpeg.exe" 等）。验证：JSON 解析通过，resources 为对象形式。
+- 步骤2：删旧 _up_ 后运行 build.bat 重新打包成功（1m15s）。验证：release 顶层平铺 ffmpeg-tauri.exe(9.3MB) + ffmpeg.exe(96.8MB) + ffprobe.exe(96.6MB)，_up_ 消失，output/ 已建。map 形式生效。
+- 步骤3：删除含脏缓存的旧 dist-portable，重建并只拷入 4 项：ffmpeg-tauri.exe、ffmpeg.exe、ffprobe.exe、output/。验证：无多余目录（无 .webview2）、共约 202.7MB、exe 时间戳 09:34:55 为最新构建；main.rs 查找首选 exe 同级 ffmpeg.exe，output 目录按 exe_dir/output 创建。分发目录就绪。

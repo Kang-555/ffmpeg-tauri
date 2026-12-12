@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  // Tauri 构建时前端产物输出到 src-tauri 之外，由 Tauri 走 devUrl / frontendDist
+  root: "src",
   clearScreen: false,
   server: {
     port: 1420,
@@ -9,7 +9,7 @@ export default defineConfig({
     watch: { ignored: ["**/src-tauri/**"] },
   },
   build: {
-    outDir: "dist",
+    outDir: "../dist",
     emptyOutDir: true,
   },
 });

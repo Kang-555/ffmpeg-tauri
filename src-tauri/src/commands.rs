@@ -46,6 +46,7 @@ pub fn list_output_files(state: State<'_, AppState>, baseline: Vec<String>) -> R
 }
 
 /// 执行前快照输出目录文件名（供 list_output_files 做差集）。
+#[allow(dead_code)]
 #[tauri::command]
 pub fn snapshot_output_dir(state: State<'_, AppState>) -> Result<Vec<String>, String> {
     let mut names = Vec::new();
@@ -59,70 +60,18 @@ pub fn snapshot_output_dir(state: State<'_, AppState>) -> Result<Vec<String>, St
     Ok(names)
 }
 
-/// 在资源管理器中打开指定文件夹。
+/// 在资源管理器中打开结果文件所在文件夹，并选中该文件。
 #[tauri::command]
 pub fn open_folder(path: String) -> Result<(), String> {
     #[cfg(target_os = "windows")]
-    Command::new("explorer")
-        .arg(&path)
-        .spawn()
-        .map_err(|e| e.to_string())?;
+    {
+        // explorer /select,<完整文件路径> 会打开该文件所在文件夹并高亮它。
+        Command::new("explorer")
+            .arg(format!("/select,{}", path))
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
     Ok(())
-}
-
-/// 打开文件选择对话框（用 PowerShell 调 Windows 公共对话框，避免额外依赖）。
-#[tauri::command]
-pub fn pick_input_file(initial_dir: String) -> Result<Option<String>, String> {
-    #[cfg(target_os = "windows")]
-    {
-        let ps = format!(
-            "Add-Type -AssemblyName System.Windows.Forms; \
-             $d = New-Object System.Windows.Forms.OpenFileDialog; \
-             $d.InitialDirectory = '{}'; \
-             $d.Filter = '视频文件 (*.mp4;*.avi;*.mkv;*.mov;*.flv;*.wmv;*.m4v)|*.mp4;*.avi;*.mkv;*.mov;*.flv;*.wmv;*.m4v|所有文件 (*.*)|*.*'; \
-             if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{ $d.FileName }}",
-            initial_dir.replace('\'', "''")
-        );
-        let output = Command::new("powershell")
-            .args(["-NoProfile", "-STA", "-Command", &ps])
-            .output()
-            .map_err(|e| e.to_string())?;
-        let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
-        if text.is_empty() {
-            Ok(None)
-        } else {
-            Ok(Some(text))
-        }
-    }
-    #[cfg(not(target_os = "windows"))]
-    Ok(None)
-}
-
-/// 打开目录选择对话框。
-#[tauri::command]
-pub fn pick_output_dir(initial_dir: String) -> Result<Option<String>, String> {
-    #[cfg(target_os = "windows")]
-    {
-        let ps = format!(
-            "Add-Type -AssemblyName System.Windows.Forms; \
-             $d = New-Object System.Windows.Forms.FolderBrowserDialog; \
-             $d.SelectedPath = '{}'; \
-             if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{ $d.SelectedPath }}",
-            initial_dir.replace('\'', "''")
-        );
-        let output = Command::new("powershell")
-            .args(["-NoProfile", "-STA", "-Command", &ps])
-            .output()
-            .map_err(|e| e.to_string())?;
-        let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
-        if text.is_empty() {
-            Ok(None)
-        } else {
-            Ok(Some(text))
-        }
-    }
-    #[cfg(not(target_os = "windows"))]
-    Ok(None)
 }
 
 #[tauri::command]
@@ -139,19 +88,23 @@ pub async fn run_ffmpeg(
     input_path: String,
     output_dir: String,
 ) -> Result<i32, String> {
+    let _ = &output_dir; // 前端保留传参；输出实际固定到 state.output_dir。
     if input_path.is_empty() {
         return Err("请先选择输入视频".to_string());
     }
     if !PathBuf::from(&input_path).exists() {
         return Err(format!("输入文件不存在：{}", input_path));
     }
+    // 始终写到程序自带的 output 目录（exe 同级），避免用户选到无写权限的位置
+    // （例如 C:\ZUSER 下 ffmpeg 进程会被拒绝写入）。前端传来的 output_dir 仅作记录。
+    let output_dir = state.output_dir.clone();
     fs::create_dir_all(&output_dir).map_err(|e| e.to_string())?;
 
     let stem = PathBuf::from(&input_path)
         .file_stem()
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_else(|| "output".to_string());
-    let output_base = PathBuf::from(&output_dir).join(stem);
+    let output_base = output_dir.join(stem);
     let resolved = command
         .replace("{input}", &input_path)
         .replace("{output}", &output_base.to_string_lossy());
